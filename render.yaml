@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: dweet-factory-store
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn store_app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DB_PATH
+        value: /var/data/dweet_factory.db
+    disk:
+      name: dweet-data
+      mountPath: /var/data
+      sizeGB: 1
+
+  - type: web
+    name: dweet-factory-admin
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn admin_app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: DB_PATH
+        value: /var/data/dweet_factory.db

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dweet Factory — Separate Admin Portal</title>
+  <link rel="stylesheet" href="/static/dweet-colors.css" />
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    header { padding: 16px 24px; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    main { max-width: 1200px; margin: 20px auto; padding: 0 18px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat { background: var(--surface); padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 20px; overflow-x: auto; }
+    form.upload { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    input, select, button { padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; }
+    button { border: none; font-weight: 600; cursor: pointer; }
+    button.danger { background: var(--dweet-red); color: var(--dweet-white); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    .sold { color: var(--dweet-red); font-weight: 700; }
+    .ok { color: #059669; font-weight: 700; }
+  </style>
+  <link rel="icon" type="image/jpeg" href="/static/logo.jpg" />
+</head>
+<body>
+  <header style="display:flex;align-items:center;gap:12px;"><img src="/static/logo.jpg" alt="Dweet Factory" style="height:40px;width:40px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;" /><h1><span class="d-r">D</span><span class="d-o">W</span><span class="d-y">E</span><span class="d-b">E</span><span class="d-g">T</span> FACTORY — Separate Admin Portal</h1></header>
+  <main>
+    <div class="stats" id="stats"></div>
+    <section class="panel">
+      <h2>Upload New Product</h2>
+      <form class="upload" id="uploadForm">
+        <input type="text" name="name" placeholder="Product Name" required />
+        <select name="category" required>{% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}</select>
+        <input type="number" name="price" step="0.01" placeholder="Price (MWK)" required />
+        <input type="number" name="stock" min="0" placeholder="Initial Stock" required />
+        <input type="number" name="reorder_level" min="1" value="3" required />
+        <input type="text" name="description" placeholder="Description" />
+        <input type="text" name="image_url" placeholder="Image URL (optional)" />
+        <input type="file" name="image_file" accept="image/*" />
+        <button type="submit" class="btn">Upload Product</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Inventory & Reorder Calculator</h2>
+      <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Reorder</th><th>Actions</th></tr></thead><tbody id="inventoryBody"></tbody></table>
+    </section>
+    <section class="panel">
+      <h2>Customer Purchases Database</h2>
+      <table><thead><tr><th>Ref</th><th>Name</th><th>Phone</th><th>Address</th><th>Product</th><th>Qty</th><th>Total</th><th>Payment</th><th>Date</th></tr></thead><tbody id="ordersBody"></tbody></table>
+    </section>
+  </main>
+  <script>
+    async function loadDashboard() {
+      const data = await (await fetch("/api/admin/overview")).json();
+      document.getElementById("stats").innerHTML = `
+        <div class="stat"><span>Products</span><strong>${data.stats.total_products}</strong></div>
+        <div class="stat"><span>Sold Out</span><strong>${data.stats.sold_out_count}</strong></div>
+        <div class="stat"><span>Low Stock</span><strong>${data.stats.low_stock_count}</strong></div>
+        <div class="stat"><span>Orders</span><strong>${data.stats.total_orders}</strong></div>
+        <div class="stat"><span>Revenue</span><strong>MWK ${Number(data.stats.total_revenue).toLocaleString()}</strong></div>`;
+      document.getElementById("inventoryBody").innerHTML = data.products.map(p => `<tr><td>${p.name}</td><td>${p.category}</td><td>${Number(p.price).toLocaleString()}</td><td>${p.stock}</td><td class="${p.status === 'SOLD' ? 'sold' : 'ok'}">${p.status}</td><td>${p.reorder_needed > 0 ? `+${p.reorder_needed}` : "OK"}</td><td><button class="btn" onclick="restock(${p.id})">+5</button> <button class="danger" onclick="removeProduct(${p.id})">Delete</button></td></tr>`).join("");
+      document.getElementById("ordersBody").innerHTML = data.orders.map(o => `<tr><td>${o.order_ref}</td><td>${o.customer_name}</td><td>${o.phone_number}</td><td>${o.delivery_address}</td><td>${o.product_name}</td><td>${o.quantity}</td><td>${Number(o.total_amount).toLocaleString()}</td><td>${o.payment_method} (${o.payment_account})</td><td>${o.created_at}</td></tr>`).join("");
+    }
+    document.getElementById("uploadForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const res = await fetch("/api/admin/products", { method: "POST", body: new FormData(e.target) });
+      if (res.ok) { e.target.reset(); loadDashboard(); } else alert((await res.json()).error || "Upload failed.");
+    });
+    async function restock(id) { await fetch(`/api/admin/products/${id}/restock`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quantity: 5 }) }); loadDashboard(); }
+    async function removeProduct(id) { if (confirm("Delete product?")) { await fetch(`/api/admin/products/${id}`, { method: "DELETE" }); loadDashboard(); } }
+    loadDashboard();
+  </script>
+</body>
+</html>

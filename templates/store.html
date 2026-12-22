@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dweet Factory — </div></div>
+    Home of Fashion | Blantyre</title>
+  <link rel="stylesheet" href="/static/dweet-colors.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    header { padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.55rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.9rem; color: #d1d5db; }
+    .contact-links a { color: var(--dweet-white); text-decoration: none; margin-left: 10px; font-size: 0.9rem; border: 1px solid #4b5563; padding: 6px 12px; border-radius: 6px; }
+    main { max-width: 1180px; margin: 24px auto; padding: 0 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { padding: 8px 14px; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; cursor: pointer; }
+    #searchInput { margin-left: auto; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; min-width: 220px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+    .card img { width: 100%; height: 190px; object-fit: cover; background: #e5e7eb; }
+    .badge-sold { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.78rem; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+    .card-cat { font-size: 0.75rem; color: var(--accent-dark); font-weight: 700; text-transform: uppercase; }
+    .card h3 { margin: 4px 0 6px; font-size: 1.05rem; }
+    .price { font-weight: 700; font-size: 1.1rem; margin: 6px 0; }
+    .stock { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    .btn { margin-top: auto; width: 100%; padding: 10px; border: none; border-radius: 8px; cursor: pointer; }
+    .btn:disabled { background: #9ca3af; color: #fff; cursor: not-allowed; }
+    .map-section { margin-top: 38px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    iframe { width: 100%; height: 280px; border: 0; border-radius: 8px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal { background: var(--surface); width: 100%; max-width: 440px; border-radius: 12px; padding: 20px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; }
+    .row { display: flex; gap: 10px; }
+    .btn-secondary { background: #e5e7eb; color: var(--ink); }
+    .notice { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 12px; border-radius: 8px; margin-bottom: 16px; display: none; }
+    footer { text-align: center; padding: 22px; color: var(--muted); font-size: 0.88rem; }
+  
+    .pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+    .pay-tile { border: 2px solid var(--border); border-radius: 10px; padding: 8px 6px; background: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--ink); }
+    .pay-tile img { width: 54px; height: 36px; object-fit: contain; border-radius: 6px; }
+    .pay-tile.active { border-color: var(--dweet-charcoal); background: #fef9c3; box-shadow: 0 0 0 2px var(--dweet-yellow); }
+
+  
+    .phone-wrap { display: flex; gap: 8px; align-items: stretch; }
+    .phone-wrap select { width: 122px; padding: 9px 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 0.9rem; }
+    .phone-wrap input { flex: 1; }
+    .addr-wrap { position: relative; display: flex; align-items: center; }
+    .addr-icon { position: absolute; left: 10px; font-size: 1rem; pointer-events: none; }
+    .addr-wrap textarea { padding-left: 34px !important; }
+    .qty-wrap { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 42px; height: 38px; border: 1px solid var(--border); border-radius: 8px; background: #f3f4f6; color: var(--ink); font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+    .qty-wrap input { text-align: center; font-weight: 700; }
+
+  
+    .card-wrap { position: relative; display: flex; align-items: center; }
+    .card-logo { position: absolute; left: 10px; width: 34px; height: 22px; object-fit: contain; pointer-events: none; border-radius: 4px; }
+    .card-wrap input { padding-left: 52px !important; }
+
+  </style>
+  <link rel="icon" type="image/jpeg" href="/static/logo.jpg" />
+</head>
+<body>
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:12px;"><img src="/static/logo.jpg" alt="Dweet Factory" style="height:46px;width:46px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;flex-shrink:0;" onerror="this.style.display='none'" /><div>
+    <div class="brand">
+      <h1><span class="d-r">D</span><span class="d-o">W</span><span class="d-y">E</span><span class="d-b">E</span><span class="d-g">T</span> FACTORY</h1>
+      <p>Home of Fashion • Based in Blantyre, Malawi</p>
+    </div>
+    <div class="contact-links">
+      <a href="tel:+265999000111">Call Shop</a>
+      <a href="mailto:info@dweetfactory.mw">Email Us</a>
+    </div>
+  </header>
+  <main>
+    <div id="orderNotice" class="notice"></div>
+    <div class="controls">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab active" data-cat="All">All</button>
+        {% for cat in categories %}<button class="tab" data-cat="{{ cat }}">{{ cat }}</button>{% endfor %}
+      </div>
+      <input type="text" id="searchInput" placeholder="Search clothes, shoes, necklaces..." />
+    </div>
+    <div class="grid" id="productGrid"></div>
+    <section class="map-section" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start;">
+  <div>
+    <span class="card-cat">Blantyre Flagship</span>
+    <h2 style="margin:6px 0 8px;">Dweet Factory — Home of Fashion</h2>
+    <p style="margin:0 0 10px;color:var(--muted);">Victoria Avenue, Blantyre • Mon–Sat 08:00–18:00</p>
+    <p style="margin:0 0 14px;">
+      <a href="tel:+265999000111">Call +265 999 000 111</a> •
+      <a href="mailto:info@dweetfactory.mw">info@dweetfactory.mw</a>
+    </p>
+    <a class="btn" style="display:inline-block;text-align:center;text-decoration:none;padding:10px 14px;width:auto;"
+       target="_blank" rel="noopener"
+       href="https://www.google.com/maps/dir/?api=1&destination=Blantyre,+Malawi">
+      Get Directions
+    </a>
+  </div>
+  <iframe loading="lazy" allowfullscreen src="https://www.google.com/maps?q=Blantyre,Malawi&output=embed"></iframe>
+</section>
+  </main>
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <h2 id="modalTitle">Buy Item</h2>
+      <form id="checkoutForm">
+        <input type="hidden" id="productId" />
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="customerName" placeholder="e.g. Chisomo Banda" required />
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <div class="phone-wrap">
+            <select id="countryCode" aria-label="Country code">
+              <option value="+265" selected>🇲🇼 +265</option>
+              <option value="+27">🇿🇦 +27</option>
+              <option value="+260">🇿🇲 +260</option>
+              <option value="+255">🇹🇿 +255</option>
+              <option value="+258">🇲🇿 +258</option>
+              <option value="+254">🇰🇪 +254</option>
+              <option value="+44">🇬🇧 +44</option>
+              <option value="+1">🇺🇸 +1</option>
+            </select>
+            <input type="tel" id="phoneNumber" placeholder="999 000 111" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Delivery Address</label>
+          <div class="addr-wrap">
+            <span class="addr-icon" aria-hidden="true">📍</span>
+            <textarea id="deliveryAddress" rows="2" placeholder="e.g. Namiwawa, Victoria Ave, Blantyre" required></textarea>
+          </div>
+        </div>
+        <div class="field">
+          <label>Quantity</label>
+          <div class="qty-wrap">
+            <button type="button" class="qty-btn" id="qtyMinus" aria-label="Decrease quantity">−</button>
+            <input type="number" id="quantity" min="1" value="1" required />
+            <button type="button" class="qty-btn" id="qtyPlus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-secondary" id="closeCheckout">Cancel</button>
+          <button type="submit" class="btn">Continue to Payment Methods</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="paymentModal">
+    <div class="modal">
+      <h2>Choose Payment Method</h2>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:0.9rem;">Select how you want to pay for your order:</p>
+      <input type="hidden" id="paymentMethod" value="Airtel Money" />
+      <div class="pay-grid" id="paymentTiles" style="grid-template-columns:repeat(2,1fr);">
+        <button type="button" class="pay-tile active" data-method="Airtel Money">
+          <img src="/static/payments/airtel-money.png" alt="Airtel Money" onerror="this.onerror=null;this.src='/api/pay-logo/airtel'" />
+          <span>Airtel Money</span>
+        </button>
+        <button type="button" class="pay-tile" data-method="TNM Mpamba">
+          <img src="/static/payments/tnm-mpamba.jpeg" alt="TNM Mpamba" onerror="this.onerror=null;this.src='/api/pay-logo/mpamba'" />
+          <span>TNM Mpamba</span>
+        </button>
+        <button type="button" class="pay-tile" data-method="PayPal">
+          <img src="/static/payments/paypal.jpeg" alt="PayPal" />
+          <span>PayPal</span>
+        </button>
+        <button type="button" class="pay-tile" data-method="Visa Card">
+          <img src="/static/payments/visa-card.png" alt="Visa Card" onerror="this.onerror=null;this.src='/api/pay-logo/visa'" />
+          <span>Visa Card</span>
+        </button>
+      </div></div>
+      <div class="row" style="margin-top:16px;">
+        <button type="button" class="btn btn-secondary" id="backToDetails">Back</button>
+        <button type="button" class="btn" id="continueToPin">Continue to PIN Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="visaModal">
+    <div class="modal">
+      <h2>Visa Card Details</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:0.9rem;">Enter your card details to continue to verification.</p>
+      <form id="visaForm">
+        <div class="field">
+          <label>Visa Card Number</label>
+          <div class="card-wrap">
+            <img class="card-logo" src="/static/payments/visa-card.png" alt="Visa" onerror="this.onerror=null;this.src='/api/pay-logo/visa'" />
+            <input type="text" id="visaCardNumber" inputmode="numeric" maxlength="19" placeholder="4532 0000 0000 0000" required />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;">
+            <label>Expiry Date (MM/YY)</label>
+            <input type="text" id="visaExpiry" inputmode="numeric" maxlength="5" placeholder="MM/YY (e.g. 08/28)" pattern="(0[1-9]|1[0-2])/[0-9]{2}" required />
+          </div>
+          <div class="field" style="flex:1;">
+            <label>CVV</label>
+            <input type="password" id="visaCvv" inputmode="numeric" maxlength="4" placeholder="e.g. 123" pattern="[0-9]{3,4}" required />
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button type="button" class="btn btn-secondary" id="backToPayments">Back</button>
+          <button type="submit" class="btn">Continue to PIN Prompt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <h2>Check Your Phone for the PIN Prompt</h2>
+      <p id="pinPromptText" style="line-height:1.5;color:var(--muted);"></p>
+      <p style="font-size:0.9rem;background:#f9fafb;border:1px solid var(--border);padding:10px 12px;border-radius:8px;">
+        Do <strong>not</strong> type your PIN into this website. Approve the prompt directly on your handset, then tap below so we can log your order and have a <strong>sales agent call you</strong>.
+      </p>
+      <div class="row" style="margin-top:14px;">
+        <button type="button" class="btn btn-secondary" id="cancelPin">Cancel</button>
+        <button type="button" class="btn" id="confirmPhonePin">I Approved PIN on My Phone</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2026 Dweet Factory, Blantyre • <a href="tel:+265999000111">+265 999 000 111</a></footer>
+  <script>
+    let currentCategory = "All", pendingOrder = null;
+
+    async function loadProducts() {
+      const grid = document.getElementById("productGrid");
+      const search = document.getElementById("searchInput").value.trim();
+      try {
+        const res = await fetch(`/api/products?${new URLSearchParams({ category: currentCategory, search })}`);
+        const products = await res.json();
+        if (!Array.isArray(products) || !products.length) {
+          grid.innerHTML = "<p>No products found.</p>";
+          return;
+        }
+        grid.innerHTML = products.map(p => {
+          const sold = p.status === "SOLD" || p.stock <= 0;
+          const img = p.image_url || "/static/logo.jpg";
+          const safeName = String(p.name).replace(/'/g, "\\'");
+          return `
+            <div class="card">
+              ${sold ? '<div class="badge-sold">SOLD</div>' : ''}
+              <img src="${img}" alt="${p.name}" />
+              <div class="card-body">
+                <span class="card-cat">${p.category}</span>
+                <h3>${p.name}</h3>
+                <div class="price">MWK ${Number(p.price).toLocaleString()}</div>
+                <div class="stock">${sold ? "Out of stock" : `${p.stock} left`}</div>
+                <button class="btn" ${sold ? "disabled" : ""} onclick="openCheckout(${p.id}, '${safeName}', ${p.stock})">
+                  ${sold ? "SOLD OUT" : "Buy Online"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        grid.innerHTML = `<p style="color:var(--dweet-red);">Could not load products: ${err.message}</p>`;
+      }
+    }
+
+    document.getElementById("categoryTabs").addEventListener("click", e => {
+      if (!e.target.classList.contains("tab")) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      e.target.classList.add("active");
+      currentCategory = e.target.dataset.cat;
+      loadProducts();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", loadProducts);
+
+    function openCheckout(id, name, maxStock) {
+      document.getElementById("productId").value = id;
+      document.getElementById("modalTitle").textContent = `Order: ${name}`;
+      document.getElementById("quantity").max = maxStock;
+      document.getElementById("quantity").value = 1;
+      document.getElementById("checkoutModal").style.display = "flex";
+    }
+
+    document.getElementById("closeCheckout").onclick = () => {
+      document.getElementById("checkoutModal").style.display = "none";
+    };
+
+    const qtyInput = document.getElementById("quantity");
+    document.getElementById("qtyMinus").onclick = () => {
+      const min = Number(qtyInput.min) || 1;
+      qtyInput.value = Math.max(min, (Number(qtyInput.value) || 1) - 1);
+    };
+    document.getElementById("qtyPlus").onclick = () => {
+      const max = Number(qtyInput.max) || 99;
+      qtyInput.value = Math.min(max, (Number(qtyInput.value) || 1) + 1);
+    };
+
+    document.getElementById("checkoutForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const code = document.getElementById("countryCode").value;
+      const localNum = document.getElementById("phoneNumber").value.trim().replace(/^0+/, "");
+      pendingOrder = {
+        product_id: Number(document.getElementById("productId").value),
+        customer_name: document.getElementById("customerName").value.trim(),
+        phone_number: `${code} ${localNum}`.trim(),
+        delivery_address: document.getElementById("deliveryAddress").value.trim(),
+        quantity: Number(qtyInput.value),
+      };
+      document.getElementById("checkoutModal").style.display = "none";
+      document.getElementById("paymentModal").style.display = "flex";
+    });
+
+    document.querySelectorAll("#paymentTiles .pay-tile").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#paymentTiles .pay-tile").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const method = btn.dataset.method;
+        document.getElementById("paymentMethod").value = method;
+        if (method === "Visa Card") {
+          document.getElementById("paymentModal").style.display = "none";
+          document.getElementById("visaModal").style.display = "flex";
+        }
+      });
+    });
+
+    document.getElementById("backToPayments").onclick = () => {
+      document.getElementById("visaModal").style.display = "none";
+      document.getElementById("paymentModal").style.display = "flex";
+    };
+
+    
+    const visaExpiryInput = document.getElementById("visaExpiry");
+    if (visaExpiryInput) {
+      visaExpiryInput.addEventListener("input", () => {
+        let digits = visaExpiryInput.value.replace(/\D/g, "").slice(0, 4);
+        if (digits.length >= 3) {
+          visaExpiryInput.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+        } else {
+          visaExpiryInput.value = digits;
+        }
+      });
+    }
+    const visaNumInput = document.getElementById("visaCardNumber");
+    if (visaNumInput) {
+      visaNumInput.addEventListener("input", () => {
+        const digits = visaNumInput.value.replace(/\D/g, "").slice(0, 16);
+        visaNumInput.value = digits.replace(/(.{4})/g, "$1 ").trim();
+      });
+    }
+
+    document.getElementById("visaForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!pendingOrder) return;
+      const rawCard = document.getElementById("visaCardNumber").value.replace(/\s+/g, "");
+      const last4 = rawCard.slice(-4) || "CARD";
+      pendingOrder.payment_method = "Visa Card";
+      pendingOrder.payment_account = `•••• ${last4}`;
+      document.getElementById("visaModal").style.display = "none";
+      document.getElementById("pinPromptText").textContent =
+        `Approval prompt sent for Visa Card (${pendingOrder.payment_account}).`;
+      document.getElementById("pinModal").style.display = "flex";
+    });
+
+    document.getElementById("backToDetails").onclick = () => {
+      document.getElementById("paymentModal").style.display = "none";
+      document.getElementById("checkoutModal").style.display = "flex";
+    };
+
+    document.getElementById("continueToPin").onclick = () => {
+      if (!pendingOrder) return;
+      const method = document.getElementById("paymentMethod").value;
+      if (method === "Visa Card") {
+        document.getElementById("paymentModal").style.display = "none";
+        document.getElementById("visaModal").style.display = "flex";
+        return;
+      }
+      pendingOrder.payment_method = method;
+      pendingOrder.payment_account = pendingOrder.phone_number;
+
+      document.getElementById("paymentModal").style.display = "none";
+      document.getElementById("pinPromptText").textContent =
+        `PIN prompt sent to ${method === "Visa Card" ? "Visa card" : method} (${pendingOrder.payment_account}).`;
+      document.getElementById("pinModal").style.display = "flex";
+    };
+
+    document.getElementById("cancelPin").onclick = () => {
+      document.getElementById("pinModal").style.display = "none";
+    };
+
+    document.getElementById("confirmPhonePin").addEventListener("click", async () => {
+      if (!pendingOrder) return;
+      pendingOrder.pin_code = "0000";
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pendingOrder)
+      });
+      const data = await res.json();
+      document.getElementById("pinModal").style.display = "none";
+      if (!res.ok) return alert(data.error || "Could not record order.");
+      const n = document.getElementById("orderNotice");
+      n.innerHTML = `<strong>PIN Prompt Sent to Phone:</strong> ${data.sms_message} <em>A sales agent will call you shortly.</em>`;
+      n.style.display = "block";
+      document.getElementById("checkoutForm").reset();
+      pendingOrder = null;
+      loadProducts();
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>
