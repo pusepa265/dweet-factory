@@ -178,6 +178,12 @@ def pay_logo(slug):
         return "", 404
     return svg, 200, {"Content-Type": "image/svg+xml"}
 
+
+
+@app.route("/v2")
+def nike_draft():
+    return render_template("nike_draft.html")
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
