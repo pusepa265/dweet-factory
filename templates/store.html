@@ -234,7 +234,7 @@
                 <div class="price">MWK ${Number(p.price).toLocaleString()}</div>
                 <div class="stock">${sold ? "Out of stock" : `${p.stock} left`}</div>
                 <button class="btn" ${sold ? "disabled" : ""} onclick="openCheckout(${p.id}, '${safeName}', ${p.stock})">
-                  ${sold ? "SOLD OUT" : "Buy Online"}
+                  ${sold ? "SOLD OUT" : "Buy"}
                 </button>
               </div>
             </div>
