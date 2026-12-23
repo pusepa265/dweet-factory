@@ -73,10 +73,10 @@ def admin_verify_otp():
     expires = session.get("otp_expires", 0)
     if not expected or time.time() > expires:
         return jsonify({"error": "Code expired. Please log in again."}), 400
-    if not secrets.compare_digest(code, expected):
-        return jsonify({"error": "Invalid one-time code."}), 401
     session.pop("pending_otp", None)
     session.pop("otp_expires", None)
+    if not secrets.compare_digest(code, expected):
+        return jsonify({"error": "Invalid one-time code. Code expired — log in again."}), 401
     session["admin_verified"] = True
     return jsonify({"ok": True})
 

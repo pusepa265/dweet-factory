@@ -77,7 +77,7 @@
       if (!res.ok) { msg.textContent = data.error || "Login failed."; return; }
       otpForm.style.display = "block";
       otpCapture.textContent = data.dev_otp
-        ? `Captured One-Time Code: ${data.dev_otp} (valid 5 min)`
+        ? `Captured One-Time Code: ${data.dev_otp} (expires instantly after use)`
         : "One-time code sent. Enter it below to confirm.";
       document.getElementById("otpCode").focus();
     });
