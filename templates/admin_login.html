@@ -41,6 +41,8 @@
     <p>Sign in, capture your one-time code, then confirm to open the portal.</p>
 
     <form id="loginForm">
+            <label for="username">Admin Username</label>
+      <input id="username" type="text" required autocomplete="username" placeholder="Enter username" />
       <label for="passcode">Admin Passcode</label>
       <input id="passcode" type="password" required autocomplete="current-password" placeholder="Enter passcode" />
       <button type="submit">Continue to Code Capture</button>
@@ -64,11 +66,12 @@
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       msg.textContent = "";
+      const username = document.getElementById("username").value.trim();
       const passcode = document.getElementById("passcode").value;
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passcode })
+        body: JSON.stringify({ username, passcode })
       });
       const data = await res.json();
       if (!res.ok) { msg.textContent = data.error || "Login failed."; return; }

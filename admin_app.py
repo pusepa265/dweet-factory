@@ -28,6 +28,7 @@ def uploaded_file(filename):
 
 
 
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSCODE = os.environ.get("ADMIN_PASSCODE", "dweet-admin-2026")
 
 def _admin_authenticated():
@@ -50,9 +51,10 @@ def admin_login_page():
 @app.route("/api/admin/login", methods=["POST"])
 def admin_login():
     data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip()
     passcode = (data.get("passcode") or "").strip()
-    if not secrets.compare_digest(passcode, ADMIN_PASSCODE):
-        return jsonify({"error": "Invalid admin passcode."}), 401
+    if not (secrets.compare_digest(username, ADMIN_USERNAME) and secrets.compare_digest(passcode, ADMIN_PASSCODE)):
+        return jsonify({"error": "Invalid admin username or passcode."}), 401
     otp = f"{secrets.randbelow(900000) + 100000}"
     session["pending_otp"] = otp
     session["otp_expires"] = time.time() + 300
