@@ -30,6 +30,11 @@ def dashboard():
     return render_template("admin.html", categories=CATEGORIES)
 
 
+
+@app.route("/purchases")
+def purchases_page():
+    return render_template("purchases.html")
+
 @app.route("/api/admin/overview", methods=["GET"])
 def overview():
     with get_db() as conn:

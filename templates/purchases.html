@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customer Purchases Database — Dweet Factory Admin</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b0b0c; color: #f5f5f5; padding: 16px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .btn { display: inline-block; padding: 8px 16px; border-radius: 999px; background: #fff; color: #000; text-decoration: none; font-weight: 600; border: 0; cursor: pointer; }
+    .card { background: #161618; border: 1px solid #2a2a2e; border-radius: 14px; padding: 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #26262a; white-space: nowrap; }
+    th { color: #b5b5bd; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1 style="margin:0;font-size:20px;">Customer Purchases Database</h1>
+    <a class="btn" href="/">Back to Admin</a>
+  </div>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Ref</th><th>Name</th><th>Phone</th><th>Address</th>
+          <th>Product</th><th>Qty</th><th>Total</th><th>Payment</th><th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="ordersBody">
+        <tr><td colspan="9">Loading purchases...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <script>
+    async function loadPurchases() {
+      const tbody = document.getElementById("ordersBody");
+      try {
+        const res = await fetch("/api/admin/overview");
+        const data = await res.json();
+        const orders = data.orders || data.purchases || [];
+        if (!orders.length) {
+          tbody.innerHTML = '<tr><td colspan="9">No purchases yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = orders.map(o => `
+          <tr>
+            <td>${o.ref ?? o.id ?? ""}</td>
+            <td>${o.name ?? o.customer_name ?? ""}</td>
+            <td>${o.phone ?? ""}</td>
+            <td>${o.address ?? ""}</td>
+            <td>${o.product ?? o.product_name ?? ""}</td>
+            <td>${o.qty ?? o.quantity ?? ""}</td>
+            <td>${o.total ?? ""}</td>
+            <td>${o.payment ?? o.payment_method ?? ""}</td>
+            <td>${o.date ?? o.created_at ?? ""}</td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="9">Failed to load purchases.</td></tr>';
+      }
+    }
+    loadPurchases();
+  </script>
+</body>
+</html>
