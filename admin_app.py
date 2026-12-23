@@ -174,6 +174,14 @@ def restock_product(product_id):
     return jsonify({"success": True, "new_stock": new_stock})
 
 
+
+@app.route("/api/admin/products", methods=["DELETE"])
+def delete_all_products():
+    with get_db() as conn:
+        cur = conn.execute("DELETE FROM products")
+        conn.commit()
+    return jsonify({"success": True, "deleted": cur.rowcount})
+
 @app.route("/api/admin/products/<int:product_id>", methods=["DELETE"])
 def delete_product(product_id):
     with get_db() as conn:

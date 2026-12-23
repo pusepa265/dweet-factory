@@ -82,7 +82,7 @@
       </form>
     </section>
     <section class="panel">
-      <h2>Inventory & Reorder Calculator</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><h2>Inventory & Reorder Calculator</h2><button id="deleteAllBtn" type="button" onclick="deleteAllProducts()" style="padding:8px 14px;border-radius:999px;border:1px solid #ef4444;background:#991b1b;color:#fff;font-weight:600;cursor:pointer;">Delete All</button></div>
       <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Reorder</th><th>Actions</th></tr></thead><tbody id="inventoryBody"></tbody></table>
     </section>
     <section class="panel">
@@ -166,6 +166,21 @@ function filterInventory(mode, btn) {
   const heading = Array.from(document.querySelectorAll('h2, h3'))
     .find(h => h.innerText.toLowerCase().includes('inventory'));
   if (heading) heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+
+async function deleteAllProducts() {
+  if (!confirm("Delete ALL products from inventory?")) return;
+  if (!confirm("This removes every product row. Continue?")) return;
+  const res = await fetch("/api/admin/products", { method: "DELETE" });
+  if (!res.ok) {
+    let msg = `Delete all failed (${res.status})`;
+    try { const data = await res.json(); if (data.error) msg = data.error; } catch (_) {}
+    alert(msg);
+    return;
+  }
+  if (typeof loadDashboard === "function") loadDashboard();
+  else location.reload();
 }
 
 </script>
