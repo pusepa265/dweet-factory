@@ -52,7 +52,7 @@ def init_db():
         )
 
         count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
-        if count == 0:
+        if count == 0 and os.environ.get("SEED_STARTER_PRODUCTS") == "1":
             starter_products = [
                 ("Blantyre Street Runners", "Shoes", 45000, 5, 3, "Lightweight everyday sneakers.", ""),
                 ("Classic Dweet Tee", "T-shirts", 15000, 8, 4, "100% cotton crewneck t-shirt.", ""),
