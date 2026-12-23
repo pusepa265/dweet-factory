@@ -22,28 +22,44 @@
     .sold { color: var(--dweet-red); font-weight: 700; }
     .ok { color: #059669; font-weight: 700; }
   
+  *, *::before, *::after { box-sizing: border-box; }
+  .stats-grid, .kpi-grid, .summary-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100%;
+  }
   .stat-btn {
     cursor: pointer;
     border-radius: 12px;
-    padding: 14px 16px;
-    display: flex;
+    padding: 14px 14px !important;
+    display: flex !important;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     font-weight: 600;
     border: 1px solid transparent;
     transition: transform 0.12s ease, opacity 0.12s ease;
     text-align: left;
-    width: 100%;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
     color: #fff;
+    overflow: hidden;
   }
+  .stat-btn > * { min-width: 0; }
   .stat-btn:active { transform: scale(0.98); }
-  .stat-btn.active { outline: 2px solid #fff; outline-offset: 2px; }
+  .stat-btn.active { outline: 2px solid #fff; outline-offset: -2px; }
   .stat-products { background: #1d4ed8; border-color: #3b82f6; }
   .stat-sold { background: #b91c1c; border-color: #ef4444; }
   .stat-low { background: #b45309; border-color: #f59e0b; }
   .stat-orders { background: #6d28d9; border-color: #8b5cf6; }
-  .stat-revenue { background: #15803d; border-color: #22c55e; }
-
+  .stat-revenue {
+    background: #15803d;
+    border-color: #22c55e;
+    grid-column: 1 / -1;
+  }
 </style>
   <link rel="icon" type="image/jpeg" href="/static/logo.jpg" />
 </head>
