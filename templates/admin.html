@@ -47,7 +47,7 @@
       <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Reorder</th><th>Actions</th></tr></thead><tbody id="inventoryBody"></tbody></table>
     </section>
     <section class="panel">
-      <h2>Customer Purchases Database</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"><h2>Customer Purchases Database</h2><button id="togglePurchasesBtn" type="button" onclick="togglePurchases()" style="padding:8px 16px;border-radius:999px;border:1px solid #fff;background:#fff;color:#000;font-weight:600;cursor:pointer;">Show Database</button></div>
       <table><thead><tr><th>Ref</th><th>Name</th><th>Phone</th><th>Address</th><th>Product</th><th>Qty</th><th>Total</th><th>Payment</th><th>Date</th></tr></thead><tbody id="ordersBody"></tbody></table>
     </section>
   </main>
@@ -81,6 +81,31 @@
   loadDashboard();
 }
     loadDashboard();
-  </script>
+  
+let purchasesVisible = false;
+let latestOrders = [];
+function renderOrdersTable(orders) {
+  const tbody = document.querySelector("#purchasesPanel tbody, #ordersBody");
+  if (!tbody) return;
+  if (!orders.length) {
+    tbody.innerHTML = '<tr><td colspan="9">No purchases yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = orders.map(o => `<tr>
+    <td>${o.ref ?? ""}</td><td>${o.name ?? ""}</td><td>${o.phone ?? ""}</td>
+    <td>${o.address ?? ""}</td><td>${o.product ?? ""}</td><td>${o.qty ?? ""}</td>
+    <td>${o.total ?? ""}</td><td>${o.payment ?? ""}</td><td>${o.date ?? ""}</td>
+  </tr>`).join("");
+}
+function togglePurchases() {
+  purchasesVisible = !purchasesVisible;
+  const panel = document.getElementById("purchasesPanel");
+  const btn = document.getElementById("togglePurchasesBtn");
+  if (panel) panel.style.display = purchasesVisible ? "block" : "none";
+  if (btn) btn.textContent = purchasesVisible ? "Hide Database" : "Show Database";
+  if (purchasesVisible) renderOrdersTable(latestOrders);
+}
+
+</script>
 </body>
 </html>
