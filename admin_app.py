@@ -1,11 +1,13 @@
+import os, secrets, time
 import os
 import time
 from pathlib import Path
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_from_directory, session, redirect, url_for
 from werkzeug.utils import secure_filename
 from db import get_db, init_db
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("ADMIN_SECRET_KEY") or secrets.token_hex(32)
 UPLOAD_DIR = Path(__file__).parent / "static" / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = str(UPLOAD_DIR)
@@ -24,6 +26,62 @@ def allowed_file(filename):
 def uploaded_file(filename):
     return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
+
+
+ADMIN_PASSCODE = os.environ.get("ADMIN_PASSCODE", "dweet-admin-2026")
+
+def _admin_authenticated():
+    return bool(session.get("admin_verified"))
+
+@app.before_request
+def require_admin_auth():
+    public_paths = ("/login", "/api/admin/login", "/api/admin/verify-otp", "/static/")
+    if request.path.startswith(public_paths):
+        return None
+    if not _admin_authenticated():
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Admin authentication required."}), 401
+        return redirect(url_for("admin_login_page"))
+
+@app.route("/login", methods=["GET"])
+def admin_login_page():
+    return render_template("admin_login.html")
+
+@app.route("/api/admin/login", methods=["POST"])
+def admin_login():
+    data = request.get_json(silent=True) or {}
+    passcode = (data.get("passcode") or "").strip()
+    if not secrets.compare_digest(passcode, ADMIN_PASSCODE):
+        return jsonify({"error": "Invalid admin passcode."}), 401
+    otp = f"{secrets.randbelow(900000) + 100000}"
+    session["pending_otp"] = otp
+    session["otp_expires"] = time.time() + 300
+    session["admin_verified"] = False
+    # Optional: trigger SMS/email/webhook delivery here using OTP if configured
+    payload = {"ok": True, "message": "One-time code generated."}
+    if os.environ.get("SHOW_OTP_DEV", "1") == "1":
+        payload["dev_otp"] = otp
+    return jsonify(payload)
+
+@app.route("/api/admin/verify-otp", methods=["POST"])
+def admin_verify_otp():
+    data = request.get_json(silent=True) or {}
+    code = (data.get("code") or "").strip()
+    expected = session.get("pending_otp")
+    expires = session.get("otp_expires", 0)
+    if not expected or time.time() > expires:
+        return jsonify({"error": "Code expired. Please log in again."}), 400
+    if not secrets.compare_digest(code, expected):
+        return jsonify({"error": "Invalid one-time code."}), 401
+    session.pop("pending_otp", None)
+    session.pop("otp_expires", None)
+    session["admin_verified"] = True
+    return jsonify({"ok": True})
+
+@app.route("/logout", methods=["POST", "GET"])
+def admin_logout():
+    session.clear()
+    return redirect(url_for("admin_login_page"))
 
 @app.route("/")
 def dashboard():

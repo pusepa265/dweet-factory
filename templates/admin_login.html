@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Login & OTP — Dweet Factory</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #0b0b0c; color: #f5f5f5; font-family: system-ui, -apple-system, sans-serif; padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 380px; background: #161618; border: 1px solid #2c2c32;
+      border-radius: 16px; padding: 22px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    p { margin: 0 0 16px; color: #a1a1aa; font-size: 14px; }
+    label { display: block; font-size: 13px; margin-bottom: 6px; color: #d4d4d8; }
+    input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #3f3f46;
+      background: #0b0b0c; color: #fff; font-size: 15px; margin-bottom: 12px;
+    }
+    button {
+      width: 100%; padding: 12px; border-radius: 999px; border: 0;
+      background: #fff; color: #000; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .otp-box {
+      display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #2c2c32;
+    }
+    .code-capture {
+      background: #111827; border: 1px dashed #60a5fa; color: #93c5fd;
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;
+    }
+    .err { color: #f87171; font-size: 13px; min-height: 18px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Dweet Factory Admin</h1>
+    <p>Sign in, capture your one-time code, then confirm to open the portal.</p>
+
+    <form id="loginForm">
+      <label for="passcode">Admin Passcode</label>
+      <input id="passcode" type="password" required autocomplete="current-password" placeholder="Enter passcode" />
+      <button type="submit">Continue to Code Capture</button>
+    </form>
+
+    <form id="otpForm" class="otp-box">
+      <div id="otpCapture" class="code-capture"></div>
+      <label for="otpCode">Confirm One-Time Code</label>
+      <input id="otpCode" type="text" inputmode="numeric" maxlength="6" required placeholder="6-digit code" />
+      <button type="submit">Confirm &amp; Enter Portal</button>
+    </form>
+
+    <div id="msg" class="err"></div>
+  </div>
+
+  <script>
+    const msg = document.getElementById("msg");
+    const otpForm = document.getElementById("otpForm");
+    const otpCapture = document.getElementById("otpCapture");
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+      const passcode = document.getElementById("passcode").value;
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode })
+      });
+      const data = await res.json();
+      if (!res.ok) { msg.textContent = data.error || "Login failed."; return; }
+      otpForm.style.display = "block";
+      otpCapture.textContent = data.dev_otp
+        ? `Captured One-Time Code: ${data.dev_otp} (valid 5 min)`
+        : "One-time code sent. Enter it below to confirm.";
+      document.getElementById("otpCode").focus();
+    });
+
+    otpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+      const code = document.getElementById("otpCode").value.trim();
+      const res = await fetch("/api/admin/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code })
+      });
+      const data = await res.json();
+      if (!res.ok) { msg.textContent = data.error || "Invalid code."; return; }
+      window.location.href = "/";
+    });
+  </script>
+</body>
+</html>
