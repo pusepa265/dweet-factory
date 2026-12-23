@@ -64,13 +64,30 @@
   <link rel="icon" type="image/jpeg" href="/static/logo.jpg" />
 </head>
 <body>
-  <header style="display:flex;align-items:center;gap:12px;"><img src="/static/logo.jpg" alt="Dweet Factory" style="height:40px;width:40px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;" /><div style="margin-top:16px;">
-  <a href="/purchases" id="purchasesBtn"
-     style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 18px;border-radius:14px;background:#18181b;border:1px solid #3f3f46;color:#fff;text-decoration:none;font-weight:700;font-size:16px;">
-    <span>Customer Purchases Database</span>
-    <span style="padding:6px 12px;border-radius:999px;background:#27272a;font-size:13px;font-weight:600;">Open &rarr;</span>
-  </a>
-</div>
+  <header style="display:flex;align-items:center;gap:12px;"><img src="/static/logo.jpg" alt="Dweet Factory" style="height:40px;width:40px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;" /><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;"><h1><span class="d-r">D</span><span class="d-o">W</span><span class="d-y">E</span><span class="d-b">E</span><span class="d-g">T</span> FACTORY — Separate Admin Portal</h1><a href="/logout" style="padding:8px 16px;border-radius:999px;border:1px solid #ef4444;background:#7f1d1d;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap;">Logout</a></div></header>
+  <main>
+    <div class="stats" id="stats"></div>
+    <section class="panel">
+      <h2>Upload New Product</h2>
+      <form class="upload" id="uploadForm">
+        <input type="text" name="name" placeholder="Product Name" required />
+        <select name="category" required>{% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}</select>
+        <input type="number" name="price" step="0.01" placeholder="Price (MWK)" required />
+        <input type="number" name="stock" min="0" placeholder="Initial Stock" required />
+        <input type="number" name="reorder_level" min="1" value="3" required />
+        <input type="text" name="description" placeholder="Description" />
+        <input type="text" name="image_url" placeholder="Image URL (optional)" />
+        <input type="file" name="image_file" accept="image/*" />
+        <button type="submit" class="btn">Upload Product</button>
+      </form>
+    </section>
+    <section class="panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><h2>Inventory & Reorder Calculator</h2><button id="deleteAllBtn" type="button" onclick="deleteAllProducts()" style="padding:8px 14px;border-radius:999px;border:1px solid #ef4444;background:#991b1b;color:#fff;font-weight:600;cursor:pointer;">Delete All</button></div>
+      <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Reorder</th><th>Actions</th></tr></thead><tbody id="inventoryBody"></tbody></table>
+    </section>
+    <section class="panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"><h2>Customer Purchases Database</h2><button id="togglePurchasesBtn" type="button" onclick="window.location.href='/purchases'" style="padding:8px 16px;border-radius:999px;border:1px solid #fff;background:#fff;color:#000;font-weight:600;cursor:pointer;">Show Database</button></div>
+      <table><thead><tr><th>Ref</th><th>Name</th><th>Phone</th><th>Address</th><th>Product</th><th>Qty</th><th>Total</th><th>Payment</th><th>Date</th></tr></thead><tbody id="ordersBody"></tbody></table>
     </section>
   </main>
   <script>
