@@ -177,7 +177,10 @@ def restock_product(product_id):
 @app.route("/api/admin/products/<int:product_id>", methods=["DELETE"])
 def delete_product(product_id):
     with get_db() as conn:
-        conn.execute("DELETE FROM products WHERE id = ?", (product_id,))
+        cur = conn.execute("DELETE FROM products WHERE id = ?", (product_id,))
+        conn.commit()
+        if cur.rowcount == 0:
+            return jsonify({"error": "Product not found."}), 404
     return jsonify({"success": True})
 
 
