@@ -55,7 +55,6 @@
   .stat-sold { background: #b91c1c; border-color: #ef4444; }
   .stat-low { background: #b45309; border-color: #f59e0b; }
   .stat-orders { background: #6d28d9; border-color: #8b5cf6; }
-  .stat-revenue {
     background: #15803d;
     border-color: #22c55e;
     grid-column: 1 / -1;
@@ -92,7 +91,6 @@
         <div class="stat stat-btn stat-sold" onclick="filterInventory('sold', this)"><span>Sold Out</span><strong>${data.stats.sold_out_count}</strong></div>
         <div class="stat stat-btn stat-low" onclick="filterInventory('low', this)"><span>Low Stock</span><strong>${data.stats.low_stock_count}</strong></div>
         <div class="stat stat-btn stat-orders" onclick="window.location.href='/purchases'"><span>Orders</span><strong>${data.stats.total_orders}</strong></div>
-        <div class="stat stat-btn stat-revenue" onclick="window.location.href='/purchases'"><span>Revenue</span><strong>MWK ${Number(data.stats.total_revenue).toLocaleString()}</strong></div>`;
       const invEl = document.getElementById("inventoryBody"); if (invEl) invEl.innerHTML = data.products.map(p => `<tr><td>${p.name}</td><td>${p.category}</td><td>${Number(p.price).toLocaleString()}</td><td>${p.stock}</td><td class="${p.status === 'SOLD' ? 'sold' : 'ok'}">${p.status}</td><td>${p.reorder_needed > 0 ? `+${p.reorder_needed}` : "OK"}</td><td><button class="btn" onclick="restock(${p.id})">+5</button> <button class="danger" onclick="removeProduct(${p.id})">Delete</button></td></tr>`).join("");
       const ordersEl = document.getElementById("ordersBody"); if (ordersEl) ordersEl.innerHTML = data.orders.map(o => `<tr><td>${o.order_ref}</td><td>${o.customer_name}</td><td>${o.phone_number}</td><td>${o.delivery_address}</td><td>${o.product_name}</td><td>${o.quantity}</td><td>${Number(o.total_amount).toLocaleString()}</td><td>${o.payment_method} (${o.payment_account})</td><td>${o.created_at}</td></tr>`).join("");
     }
