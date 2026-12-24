@@ -95,6 +95,10 @@ def dashboard():
 def purchases_page():
     return render_template("purchases.html")
 
+@app.route("/inventory")
+def inventory_page():
+    return render_template("inventory.html")
+
 @app.route("/api/admin/overview", methods=["GET"])
 def overview():
     with get_db() as conn:

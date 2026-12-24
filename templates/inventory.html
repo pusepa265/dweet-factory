@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inventory &amp; Reorder Calculator — Dweet Factory Admin</title>
+  <style>
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#09090b; color:#fff; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 16px; border-bottom:1px solid #27272a; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand img { height:40px; width:40px; object-fit:contain; border-radius:6px; background:#fff; padding:2px; }
+    .nav-bar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid #27272a; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:999px; background:#18181b; border:1px solid #3f3f46; color:#fff; text-decoration:none; font-weight:700; font-size:14px; }
+    main { max-width:1100px; margin:16px auto; padding:0 16px 32px; }
+    .panel { background:#111113; border:1px solid #27272a; border-radius:14px; padding:16px; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { padding:10px 8px; border-bottom:1px solid #27272a; text-align:left; white-space:nowrap; }
+    .btn { padding:7px 12px; border-radius:8px; border:1px solid #3f3f46; background:#27272a; color:#fff; font-weight:600; cursor:pointer; }
+    .danger { background:#7f1d1d; border-color:#991b1b; color:#fff; font-weight:600; padding:7px 12px; border-radius:8px; cursor:pointer; }
+    .sold { color:#f87171; font-weight:700; }
+    .ok { color:#4ade80; font-weight:700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/static/logo.jpg" alt="Dweet Factory" />
+      <span style="font-weight:800;font-size:18px;">DWEET FACTORY &mdash; Inventory &amp; Reorder Calculator</span>
+    </div>
+    <a href="/logout" class="pill" style="background:#450a0a;border-color:#991b1b;">Logout</a>
+  </header>
+
+  <div class="nav-bar">
+    <a href="/admin" class="pill">&larr; Back to Admin Dashboard</a>
+    <a href="/purchases" class="pill">Customer Purchases Database &rarr;</a>
+  </div>
+
+  <main>
+    <section class="panel">
+      <div class="panel-head">
+        <h2 style="margin:0;">Inventory &amp; Reorder Calculator</h2>
+        <button id="deleteAllBtn" type="button" class="danger" onclick="deleteAllProducts()">Delete All</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th>Reorder</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function loadInventory() {
+      const res = await fetch("/api/admin/overview");
+      if (!res.ok) return;
+      const data = await res.json();
+      const products = data.products || [];
+      const tbody = document.getElementById("inventoryBody");
+      tbody.innerHTML = products.map(p => `
+        <tr>
+          <td>${p.name ?? ""}</td>
+          <td>${p.category ?? ""}</td>
+          <td>MWK ${Number(p.price || 0).toLocaleString()}</td>
+          <td>${p.stock ?? 0}</td>
+          <td class="${p.status === "SOLD" ? "sold" : "ok"}">${p.status ?? ""}</td>
+          <td>${(p.reorder_needed ?? 0) > 0 ? p.reorder_needed : "OK"}</td>
+          <td>
+            <button class="btn" type="button" onclick="restock(${p.id})">+5</button>
+            <button class="danger" type="button" onclick="removeProduct(${p.id})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function restock(id) {
+      await fetch(`/api/admin/products/${id}/restock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ qty: 5 })
+      });
+      loadInventory();
+    }
+
+    async function removeProduct(id) {
+      await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
+      loadInventory();
+    }
+
+    async function deleteAllProducts() {
+      if (!confirm("Delete all products from inventory?")) return;
+      await fetch("/api/admin/products", { method: "DELETE" });
+      loadInventory();
+    }
+
+    loadInventory();
+  </script>
+</body>
+</html>
