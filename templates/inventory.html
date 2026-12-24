@@ -86,7 +86,7 @@
     }
 
     async function restock(id) {
-      await fetch(`/api/admin/products/${id}/restock`, {
+      await fetch(`api/admin/products/${id}/restock`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ qty: 5 })
@@ -95,7 +95,7 @@
     }
 
     async function removeProduct(id) {
-      await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
+      await fetch(`api/admin/products/${id}`, { method: "DELETE" });
       loadInventory();
     }
 

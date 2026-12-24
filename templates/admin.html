@@ -97,10 +97,10 @@
       const res = await fetch("api/admin/products", { method: "POST", body: new FormData(e.target) });
       if (res.ok) { e.target.reset(); loadDashboard(); } else alert((await res.json()).error || "Upload failed.");
     });
-    async function restock(id) { await fetch(`/api/admin/products/${id}/restock`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quantity: 5 }) }); loadDashboard(); }
+    async function restock(id) { await fetch(`api/admin/products/${id}/restock`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quantity: 5 }) }); loadDashboard(); }
     async function removeProduct(id) {
   if (!confirm("Delete product?")) return;
-  const res = await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
+  const res = await fetch(`api/admin/products/${id}`, { method: "DELETE" });
   if (!res.ok) {
     let msg = `Delete failed (${res.status})`;
     try { const data = await res.json(); if (data.error) msg = data.error; } catch (_) {}
