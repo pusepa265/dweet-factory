@@ -60,8 +60,8 @@
   <link rel="icon" type="image/jpeg" href="/static/logo.jpg" />
 </head>
 <body>
-  <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;position:relative;z-index:2;"><div style="display:flex;align-items:center;gap:12px;min-width:0;"><img src="/static/logo.jpg" alt="Dweet Factory" style="height:40px;width:40px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;" /><span style="font-weight:800;font-size:18px;line-height:1.2;color:#fff;">DWEET FACTORY &mdash; Separate Admin Portal</span></div><a href="/logout" style="padding:8px 14px;border-radius:999px;background:#450a0a;border:1px solid #991b1b;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">Logout</a></header>
-<div id="topPurchasesBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #27272a;background:#09090b;"><a href="/inventory" id="inventoryTopBtn" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#18181b;border:1px solid #3f3f46;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">&larr; Inventory &amp; Reorder Calculator</a><a href="/purchases" id="purchasesTopBtn" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#18181b;border:1px solid #3f3f46;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">Customer Purchases Database &rarr;</a></div>
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;position:relative;z-index:2;"><div style="display:flex;align-items:center;gap:12px;min-width:0;"><img src="/static/logo.jpg" alt="Dweet Factory" style="height:40px;width:40px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;" /><span style="font-weight:800;font-size:18px;line-height:1.2;color:#fff;">DWEET FACTORY &mdash; Separate Admin Portal</span></div><a href="logout" style="padding:8px 14px;border-radius:999px;background:#450a0a;border:1px solid #991b1b;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">Logout</a></header>
+<div id="topPurchasesBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #27272a;background:#09090b;"><a href="inventory" id="inventoryTopBtn" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#18181b;border:1px solid #3f3f46;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">&larr; Inventory &amp; Reorder Calculator</a><a href="purchases" id="purchasesTopBtn" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#18181b;border:1px solid #3f3f46;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">Customer Purchases Database &rarr;</a></div>
 
   <main>
     <div class="stats" id="stats"></div>
@@ -82,7 +82,7 @@
     </main>
   <script>
     async function loadDashboard() {
-      const data = await (await fetch("/api/admin/overview")).json();
+      const data = await (await fetch("api/admin/overview")).json();
       document.getElementById("stats").innerHTML = `
         <div class="stat stat-btn stat-products" onclick="filterInventory('all', this)"><span>Products</span><strong>${data.stats.total_products}</strong></div>
         <div class="stat stat-btn stat-sold" onclick="filterInventory('sold', this)"><span>Sold Out</span><strong>${data.stats.sold_out_count}</strong></div>
@@ -94,7 +94,7 @@
     }
     document.getElementById("uploadForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const res = await fetch("/api/admin/products", { method: "POST", body: new FormData(e.target) });
+      const res = await fetch("api/admin/products", { method: "POST", body: new FormData(e.target) });
       if (res.ok) { e.target.reset(); loadDashboard(); } else alert((await res.json()).error || "Upload failed.");
     });
     async function restock(id) { await fetch(`/api/admin/products/${id}/restock`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quantity: 5 }) }); loadDashboard(); }
@@ -162,7 +162,7 @@ function filterInventory(mode, btn) {
 async function deleteAllProducts() {
   if (!confirm("Delete ALL products from inventory?")) return;
   if (!confirm("This removes every product row. Continue?")) return;
-  const res = await fetch("/api/admin/products", { method: "DELETE" });
+  const res = await fetch("api/admin/products", { method: "DELETE" });
   if (!res.ok) {
     let msg = `Delete all failed (${res.status})`;
     try { const data = await res.json(); if (data.error) msg = data.error; } catch (_) {}

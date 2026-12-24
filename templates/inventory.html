@@ -29,12 +29,12 @@
       <img src="/static/logo.jpg" alt="Dweet Factory" />
       <span style="font-weight:800;font-size:18px;">DWEET FACTORY &mdash; Inventory &amp; Reorder Calculator</span>
     </div>
-    <a href="/logout" class="pill" style="background:#450a0a;border-color:#991b1b;">Logout</a>
+    <a href="logout" class="pill" style="background:#450a0a;border-color:#991b1b;">Logout</a>
   </header>
 
   <div class="nav-bar">
-    <a href="/admin" class="pill">&larr; Back to Admin Dashboard</a>
-    <a href="/purchases" class="pill">Customer Purchases Database &rarr;</a>
+    <a href="./" class="pill">&larr; Back to Admin Dashboard</a>
+    <a href="purchases" class="pill">Customer Purchases Database &rarr;</a>
   </div>
 
   <main>
@@ -64,7 +64,7 @@
 
   <script>
     async function loadInventory() {
-      const res = await fetch("/api/admin/overview");
+      const res = await fetch("api/admin/overview");
       if (!res.ok) return;
       const data = await res.json();
       const products = data.products || [];
@@ -101,7 +101,7 @@
 
     async function deleteAllProducts() {
       if (!confirm("Delete all products from inventory?")) return;
-      await fetch("/api/admin/products", { method: "DELETE" });
+      await fetch("api/admin/products", { method: "DELETE" });
       loadInventory();
     }
 
