@@ -65,7 +65,7 @@
 </head>
 <body>
   <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;position:relative;z-index:2;"><div style="display:flex;align-items:center;gap:12px;min-width:0;"><img src="/static/logo.jpg" alt="Dweet Factory" style="height:40px;width:40px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;" /><span style="font-weight:800;font-size:18px;line-height:1.2;color:#fff;">DWEET FACTORY &mdash; Separate Admin Portal</span></div><a href="/logout" style="padding:8px 14px;border-radius:999px;background:#450a0a;border:1px solid #991b1b;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">Logout</a></header>
-<div id="topPurchasesBar" style="display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #27272a;background:#09090b;"><a href="/purchases" id="purchasesTopBtn" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#18181b;border:1px solid #3f3f46;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">Customer Purchases Database &rarr;</a></div>
+<div id="topPurchasesBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #27272a;background:#09090b;"><a href="/inventory" id="inventoryTopBtn" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#18181b;border:1px solid #3f3f46;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">&larr; Inventory &amp; Reorder Calculator</a><a href="/purchases" id="purchasesTopBtn" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#18181b;border:1px solid #3f3f46;color:#fff;text-decoration:none;font-weight:700;font-size:14px;">Customer Purchases Database &rarr;</a></div>
 
   <main>
     <div class="stats" id="stats"></div>
@@ -83,10 +83,6 @@
         <button type="submit" class="btn">Upload Product</button>
       </form>
     </section>
-    <section class="panel">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><h2>Inventory & Reorder Calculator</h2><button id="deleteAllBtn" type="button" onclick="deleteAllProducts()" style="padding:8px 14px;border-radius:999px;border:1px solid #ef4444;background:#991b1b;color:#fff;font-weight:600;cursor:pointer;">Delete All</button></div>
-      <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Reorder</th><th>Actions</th></tr></thead><tbody id="inventoryBody"></tbody></table>
-    </section>
     </main>
   <script>
     async function loadDashboard() {
@@ -97,7 +93,7 @@
         <div class="stat stat-btn stat-low" onclick="filterInventory('low', this)"><span>Low Stock</span><strong>${data.stats.low_stock_count}</strong></div>
         <div class="stat stat-btn stat-orders" onclick="window.location.href='/purchases'"><span>Orders</span><strong>${data.stats.total_orders}</strong></div>
         <div class="stat stat-btn stat-revenue" onclick="window.location.href='/purchases'"><span>Revenue</span><strong>MWK ${Number(data.stats.total_revenue).toLocaleString()}</strong></div>`;
-      document.getElementById("inventoryBody").innerHTML = data.products.map(p => `<tr><td>${p.name}</td><td>${p.category}</td><td>${Number(p.price).toLocaleString()}</td><td>${p.stock}</td><td class="${p.status === 'SOLD' ? 'sold' : 'ok'}">${p.status}</td><td>${p.reorder_needed > 0 ? `+${p.reorder_needed}` : "OK"}</td><td><button class="btn" onclick="restock(${p.id})">+5</button> <button class="danger" onclick="removeProduct(${p.id})">Delete</button></td></tr>`).join("");
+      const invEl = document.getElementById("inventoryBody"); if (invEl) invEl.innerHTML = data.products.map(p => `<tr><td>${p.name}</td><td>${p.category}</td><td>${Number(p.price).toLocaleString()}</td><td>${p.stock}</td><td class="${p.status === 'SOLD' ? 'sold' : 'ok'}">${p.status}</td><td>${p.reorder_needed > 0 ? `+${p.reorder_needed}` : "OK"}</td><td><button class="btn" onclick="restock(${p.id})">+5</button> <button class="danger" onclick="removeProduct(${p.id})">Delete</button></td></tr>`).join("");
       const ordersEl = document.getElementById("ordersBody"); if (ordersEl) ordersEl.innerHTML = data.orders.map(o => `<tr><td>${o.order_ref}</td><td>${o.customer_name}</td><td>${o.phone_number}</td><td>${o.delivery_address}</td><td>${o.product_name}</td><td>${o.quantity}</td><td>${Number(o.total_amount).toLocaleString()}</td><td>${o.payment_method} (${o.payment_account})</td><td>${o.created_at}</td></tr>`).join("");
     }
     document.getElementById("uploadForm").addEventListener("submit", async e => {
