@@ -72,7 +72,7 @@
         <select name="category" required>{% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}</select>
         <input type="number" name="price" step="0.01" placeholder="Price (MWK)" required />
         <input type="number" name="stock" min="0" placeholder="Initial Stock" required />
-        <input type="number" name="reorder_level" min="1" value="3" required />
+        <input type="number" name="reorder_level" min="1" value="3" placeholder="Reorder Level (e.g. 3)" title="Low stock threshold" required />
         <input type="text" name="description" placeholder="Description" />
         <input type="text" name="image_url" placeholder="Image URL (optional)" />
         <input type="file" name="image_file" accept="image/*" />
